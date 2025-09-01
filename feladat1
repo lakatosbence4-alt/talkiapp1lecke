@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duolingo Stílusú Feladat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background-color: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #78c800;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .task-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #555;
+            font-size: 1.2rem;
+        }
+
+        .question-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #question-number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-button {
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #ccc;
+            background-color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .option-button:hover:not(.correct):not(.incorrect) {
+            background-color: #f0f0f0;
+        }
+
+        .option-button.selected {
+            border-color: #78c800;
+            background-color: #e6ffcc;
+        }
+
+        .option-button.correct {
+            border-color: #78c800;
+            background-color: #e6ffcc;
+        }
+
+        .option-button.incorrect {
+            border-color: #ff4d4d;
+            background-color: #ffe6e6;
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .check-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background-color: #78c800;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .check-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .check-button:hover:not(:disabled) {
+            background-color: #6aaa00;
+        }
+
+        .check-button.next-button {
+            background-color: #4CAF50;
+        }
+
+        .check-button.next-button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-bar">
+        <div class="progress-fill"></div>
+    </div>
+    <div class="task-title">
+        <p>Jelöld be a számot angolul!</p>
+    </div>
+
+    <div class="question-container">
+        <h1 id="question-number"></h1>
+    </div>
+
+    <div id="options-container" class="options-container">
+    </div>
+
+    <div class="button-container">
+        <button id="check-button" class="check-button" disabled>Ellenőrzés</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const questions = [
+            {
+                number: 11,
+                options: ["eleven", "twelve", "ten"],
+                answer: "eleven"
+            },
+            {
+                number: 20,
+                options: ["twenty", "thirteen", "eighteen"],
+                answer: "twenty"
+            },
+            {
+                number: 14,
+                options: ["forty", "fourteen", "forty-four"],
+                answer: "fourteen"
+            },
+            {
+                number: 30,
+                options: ["thirty", "thirteen", "ten"],
+                answer: "thirty"
+            },
+            {
+                number: 55,
+                options: ["fifty-five", "fifteen", "forty-five"],
+                answer: "fifty-five"
+            },
+            {
+                number: 8,
+                options: ["eight", "ate", "eighty"],
+                answer: "eight"
+            },
+            {
+                number: 100,
+                options: ["one hundred", "one thousand", "ten"],
+                answer: "one hundred"
+            },
+            {
+                number: 19,
+                options: ["nineteen", "ninety", "ninetynine"],
+                answer: "nineteen"
+            },
+            {
+                number: 67,
+                options: ["sixty-seven", "seventy-seven", "six-seven"],
+                answer: "sixty-seven"
+            },
+            {
+                number: 42,
+                options: ["forty-two", "fourty-two", "twenty-four"],
+                answer: "forty-two"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let selectedOption = null;
+
+        const questionNumberEl = document.getElementById('question-number');
+        const optionsContainer = document.getElementById('options-container');
+        const checkButton = document.getElementById('check-button');
+        const progressBarFill = document.querySelector('.progress-fill');
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                alert('A feladatok véget értek! Gratulálok!');
+                return;
+            }
+
+            selectedOption = null;
+            checkButton.textContent = 'Ellenőrzés';
+            checkButton.disabled = true;
+            optionsContainer.innerHTML = '';
+
+            const currentQuestion = questions[currentQuestionIndex];
+            questionNumberEl.textContent = currentQuestion.number;
+
+            currentQuestion.options.forEach(optionText => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = optionText;
+                button.addEventListener('click', () => handleOptionClick(button, optionText));
+                optionsContainer.appendChild(button);
+            });
+            updateProgressBar();
+        }
+
+        function handleOptionClick(button, text) {
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected');
+                btn.disabled = false;
+            });
+            button.classList.add('selected');
+            selectedOption = text;
+            checkButton.disabled = false;
+        }
+
+        function updateProgressBar() {
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            progressBarFill.style.width = `${progress}%`;
+        }
+
+        function speakText(text) {
+            // A hangfájlok nem fognak működni, ha a kódot bemásolod, csak a felület lesz látható.
+            // Ezt a részt el kell távolítani, ha nincs a weboldaladra feltöltve a hanganyag.
+            // Példa: new Audio(`https://azoldalad.hu/audio/${text}.mp3`);
+        }
+
+        checkButton.addEventListener('click', () => {
+            if (checkButton.textContent === 'Ellenőrzés') {
+                const currentQuestion = questions[currentQuestionIndex];
+                const allOptions = document.querySelectorAll('.option-button');
+
+                allOptions.forEach(button => {
+                    button.disabled = true;
+                    if (button.textContent === currentQuestion.answer) {
+                        button.classList.add('correct');
+                        speakText(currentQuestion.answer);
+                    } else if (button.textContent === selectedOption) {
+                        button.classList.add('incorrect');
+                        speakText(selectedOption);
+                    }
+                });
+
+                checkButton.textContent = 'Következő';
+            } else {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        });
+
+        loadQuestion();
+    });
+</script>
+</body>
+</html>
